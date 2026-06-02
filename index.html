@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中超俱乐部竞技表现-上座率-社交媒体热度关联分析</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+            background: #0a0e17;
+            color: #e0e6f0;
+            line-height: 1.8;
+        }
+
+        /* 顶部导航 */
+        .navbar {
+            background: linear-gradient(135deg, #1a1f35 0%, #0d1225 100%);
+            padding: 15px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid #2d6a4f;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #52b788;
+            letter-spacing: 2px;
+        }
+
+        .navbar .logo span {
+            color: #e0e6f0;
+            font-weight: normal;
+        }
+
+        .navbar nav a {
+            color: #adb5bd;
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .navbar nav a:hover {
+            color: #52b788;
+        }
+
+        /* 英雄区 */
+        .hero {
+            background: linear-gradient(135deg, #1b4332 0%, #0a0e17 60%);
+            padding: 80px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(82,183,136,0.08) 0%, transparent 60%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            position: relative;
+            color: #fff;
+        }
+
+        .hero h1 .highlight {
+            color: #52b788;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #adb5bd;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .hero .subtitle-tags {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .hero .subtitle-tags span {
+            background: rgba(82,183,136,0.15);
+            border: 1px solid rgba(82,183,136,0.3);
+            color: #52b788;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        /* 通用容器 */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        section {
+            padding: 60px 0;
+        }
+
+        section h2 {
+            font-size: 26px;
+            color: #52b788;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1b4332;
+        }
+
+        /* 项目概述 */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .overview-card {
+            background: #131929;
+            border: 1px solid #1e2a42;
+            border-radius: 12px;
+            padding: 25px;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-3px);
+            border-color: #2d6a4f;
+        }
+
+        .overview-card h3 {
+            color: #52b788;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .overview-card p {
+            color: #adb5bd;
+            font-size: 14px;
+        }
+
+        /* 研究问题 */
+        .questions {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .question-item {
+            background: #131929;
+            border-left: 4px solid #52b788;
+            border-radius: 0 12px 12px 0;
+            padding: 20px 25px;
+        }
+
+        .question-item .q-number {
+            color: #52b788;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .question-item .q-text {
+            color: #e0e6f0;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        /* 仪表板 */
+        .dashboard-section {
+            text-align: center;
+        }
+
+        .dashboard-img {
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 12px;
+            border: 2px solid #1e2a42;
+            margin: 20px auto;
+            display: block;
+            transition: border-color 0.3s;
+        }
+
+        .dashboard-img:hover {
+            border-color: #52b788;
+        }
+
+        .btn-dashboard {
+            display: inline-block;
+            background: linear-gradient(135deg, #2d6a4f, #1b4332);
+            color: #fff;
+            padding: 14px 36px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-dashboard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45,106,79,0.4);
+        }
+
+        /* 核心发现 */
+        .findings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .finding-card {
+            background: #131929;
+            border: 1px solid #1e2a42;
+            border-radius: 12px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .finding-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #52b788, #2d6a4f);
+        }
+
+        .finding-card .finding-num {
+            font-size: 40px;
+            font-weight: bold;
+            color: rgba(82,183,136,0.15);
+            position: absolute;
+            top: 10px;
+            right: 15px;
+        }
+
+        .finding-card h3 {
+            color: #52b788;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .finding-card p {
+            color: #adb5bd;
+            font-size: 14px;
+        }
+
+        /* 数据概览 */
+        .data-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .stat-item {
+            background: #131929;
+            border: 1px solid #1e2a42;
+            border-radius: 12px;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .stat-item .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #52b788;
+        }
+
+        .stat-item .stat-label {
+            font-size: 13px;
+            color: #adb5bd;
+            margin-top: 5px;
+        }
+
+        /* 团队 */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        .team-card {
+            background: #131929;
+            border: 1px solid #1e2a42;
+            border-radius: 12px;
+            padding: 20px 15px;
+            text-align: center;
+        }
+
+        .team-card .team-name {
+            color: #e0e6f0;
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .team-card .team-role {
+            color: #52b788;
+            font-size: 12px;
+            background: rgba(82,183,136,0.1);
+            padding: 3px 10px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        /* 方法论 */
+        .method-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .method-step {
+            background: #131929;
+            border: 1px solid #2d6a4f;
+            border-radius: 8px;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #52b788;
+            font-weight: bold;
+        }
+
+        .method-arrow {
+            color: #2d6a4f;
+            font-size: 20px;
+        }
+
+        /* 页脚 */
+        footer {
+            background: #080b12;
+            padding: 30px 40px;
+            text-align: center;
+            border-top: 1px solid #1e2a42;
+        }
+
+        footer p {
+            color: #6c757d;
+            font-size: 13px;
+        }
+
+        footer .copyright {
+            margin-top: 8px;
+            color: #495057;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 24px; }
+            .overview-grid { grid-template-columns: 1fr; }
+            .findings-grid { grid-template-columns: 1fr; }
+            .data-stats { grid-template-columns: repeat(2, 1fr); }
+            .team-grid { grid-template-columns: repeat(2, 1fr); }
+            .navbar { padding: 12px 20px; }
+            .navbar nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<div class="navbar">
+    <div class="logo">⚽ <span>中超关联分析</span></div>
+    <nav>
+        <a href="#overview">项目概述</a>
+        <a href="#questions">研究问题</a>
+        <a href="#dashboard">数据仪表板</a>
+        <a href="#excel-data">数据整合</a>
+        <a href="#report">分析报告</a>
+        <a href="#team">团队</a>
+    </nav>
+</div>
+
+<!-- 英雄区 -->
+<div class="hero">
+    <h1>中超俱乐部<span class="highlight">竞技表现</span> · 上座率 · 社交媒体热度<br>关联分析</h1>
+    <p>研究俱乐部竞技表现、现场吸引力和社交媒体热度之间的关联关系，探索中国职业足球的商业价值驱动因素</p>
+    <div class="subtitle-tags">
+        <span>16家中超俱乐部</span>
+        <span>四维度关联分析</span>
+        <span>FineBI可视化</span>
+        <span>微博舆情数据</span>
+    </div>
+</div>
+
+<!-- 项目概述 -->
+<section id="overview">
+    <div class="container">
+        <h2>📊 项目概述</h2>
+        <div class="overview-grid">
+            <div class="overview-card">
+                <h3>研究背景</h3>
+                <p>中国职业足球俱乐部的商业价值受多种因素影响——赢球能否拉动上座？社交媒体热度靠成绩还是靠城市体量？这些问题缺乏系统性的数据分析。</p>
+            </div>
+            <div class="overview-card">
+                <h3>数据来源</h3>
+                <p>双源数据：懂球帝App（竞技成绩+上座数据）+ 微博舆情采集（485条博文，覆盖16家俱乐部），结合城市层级作为控制变量。</p>
+            </div>
+            <div class="overview-card">
+                <h3>四维度分析框架</h3>
+                <p>积分排名 → 竞技表现指标<br>球员评分 → 个体表现指标<br>场均上座 → 现场吸引力指标<br>微博互动量 → 社交媒体热度指标</p>
+            </div>
+            <div class="overview-card">
+                <h3>分析方法</h3>
+                <p>基于FineBI 7.0进行多维度可视化分析，结合散点图、雷达图、词云图等6种组件，辅以舆情情感分析（正面/中性/负面占比）。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 研究问题 -->
+<section id="questions">
+    <div class="container">
+        <h2>🔍 研究问题</h2>
+        <div class="questions">
+            <div class="question-item">
+                <div class="q-number">问题一</div>
+                <div class="q-text">积分排名与场均上座率的关系——赢球真的能拉观众吗？</div>
+            </div>
+            <div class="question-item">
+                <div class="q-number">问题二</div>
+                <div class="q-text">社交媒体热度（微博互动量）受竞技表现还是城市体量影响更大？</div>
+            </div>
+            <div class="question-item">
+                <div class="q-number">问题三</div>
+                <div class="q-text">舆情情感结构差异——成绩好的俱乐部舆论更正面吗？</div>
+            </div>
+        </div>
+
+        <h2 style="margin-top: 50px;">🔬 研究方法</h2>
+        <div class="method-flow">
+            <div class="method-step">数据采集</div>
+            <div class="method-arrow">→</div>
+            <div class="method-step">数据清洗</div>
+            <div class="method-arrow">→</div>
+            <div class="method-step">FineBI可视化</div>
+            <div class="method-arrow">→</div>
+            <div class="method-step">关联分析</div>
+            <div class="method-arrow">→</div>
+            <div class="method-step">洞察输出</div>
+        </div>
+    </div>
+</section>
+
+<!-- 数据仪表板 -->
+<section id="dashboard">
+    <div class="container dashboard-section">
+        <h2>📈 FineBI 数据仪表板</h2>
+        <img src="assets/dashboard.png" alt="FineBI仪表板截图" class="dashboard-img">
+        <a href="https://demo.fanruan.com/webroot/decision/v5/design/report/30abaca51c6b43648c8630129ef0c704/view" target="_blank" class="btn-dashboard">🔗 访问交互式仪表板</a>
+    </div>
+</section>
+
+<!-- Excel数据整合 -->
+<section id="excel-data">
+    <div class="container">
+        <h2>📋 Excel 数据整合</h2>
+        <div class="overview-grid">
+            <div class="overview-card">
+                <h3>数据源一：懂球帝竞技数据</h3>
+                <p>从懂球帝App手动采集16家中超俱乐部的竞技表现数据，包括：排名、场次、胜平负、进球、失球、积分、场均观众。按俱乐部名称作为主键进行数据合并。</p>
+            </div>
+            <div class="overview-card">
+                <h3>数据源二：微博舆情数据</h3>
+                <p>通过八爪鱼RPA采集微博平台中超相关博文，经清洗整理为5个Sheet：博文明细、俱乐部统计、情感分布、技术关键词交叉、城市层级对比，共计485条有效样本。</p>
+            </div>
+            <div class="overview-card">
+                <h3>数据合并与标准化</h3>
+                <p>以俱乐部名称为主键，将懂球帝竞技/上座数据与微博舆情数据合并为统一数据集。城市层级（一线/新一线/二线）作为控制变量，用于分组对比分析。</p>
+            </div>
+            <div class="overview-card">
+                <h3>四变量分析框架</h3>
+                <p>整合后的数据集包含四个核心变量：积分排名（竞技表现）、球员评分（个体表现）、场均上座（现场吸引力）、微博互动量（社交媒体热度），支撑关联分析。</p>
+            </div>
+        </div>
+        <div class="data-stats" style="margin-top: 30px;">
+            <div class="stat-item">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Excel数据Sheet</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">16</div>
+                <div class="stat-label">俱乐部覆盖</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">485</div>
+                <div class="stat-label">微博舆情样本</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">7</div>
+                <div class="stat-label">核心字段</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 分析报告 -->
+<section id="report">
+    <div class="container">
+        <h2>📝 分析报告</h2>
+        <div class="questions">
+            <div class="question-item">
+                <div class="q-number">发现一：竞技-上座正向关联，城市层级调节效应显著</div>
+                <div class="q-text">积分排名与场均上座率呈正相关趋势，但城市层级起到显著调节作用。一线城市俱乐部（如上海申花、北京国安）即使成绩波动，上座率仍具韧性；而二线城市俱乐部上座率对成绩变化更为敏感，成绩下滑时上座下降幅度更大。</div>
+            </div>
+            <div class="question-item">
+                <div class="q-number">发现二：社交媒体热度主要受城市体量驱动</div>
+                <div class="q-text">微博互动量受城市体量影响大于竞技表现。一线城市和新一线城市俱乐部的社交媒体热度显著高于二线城市，即使后者成绩更好。这表明足球社交媒体热度的底层逻辑更多是"城市话题量"而非"竞技成绩"。</div>
+            </div>
+            <div class="question-item">
+                <div class="q-number">发现三：正面舆情与互动量显著正相关，但需警惕爆款干扰</div>
+                <div class="q-text">成绩较好的俱乐部正面舆情占比更高，且正面内容占比与微博互动量显著正相关（r=0.814***）。但青岛海牛因个别爆款事件导致平均互动量异常偏高（2391次/条），远超其他俱乐部，分析时需单独标注为异常值。</div>
+            </div>
+        </div>
+        <div style="margin-top: 25px; padding: 20px; background: #131929; border-radius: 12px; border: 1px solid #1e2a42;">
+            <h3 style="color: #52b788; font-size: 15px; margin-bottom: 10px;">📊 结论与启示</h3>
+            <p style="color: #adb5bd; font-size: 14px;">中国职业足球的商业价值并非单纯由竞技成绩驱动，而是"成绩+城市+舆情"三重因素叠加的结果。俱乐部在制定运营策略时，应同时关注竞技成绩提升、城市文化绑定和社交媒体内容运营，三者缺一不可。</p>
+        </div>
+    </div>
+</section>
+
+<!-- 核心发现 -->
+<section id="findings">
+    <div class="container">
+        <h2>💡 核心发现</h2>
+        <div class="data-stats" style="margin-bottom: 35px;">
+            <div class="stat-item">
+                <div class="stat-number">16</div>
+                <div class="stat-label">中超俱乐部</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">485</div>
+                <div class="stat-label">微博舆情样本</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">0.814***</div>
+                <div class="stat-label">正面占比×互动量相关系数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">6</div>
+                <div class="stat-label">可视化组件</div>
+            </div>
+        </div>
+        <div class="findings-grid">
+            <div class="finding-card">
+                <div class="finding-num">01</div>
+                <h3>竞技-上座正向关联</h3>
+                <p>积分排名与场均上座呈正相关趋势，但城市层级起到显著调节作用——一线城市俱乐部即使成绩不佳，上座率仍具韧性。</p>
+            </div>
+            <div class="finding-card">
+                <div class="finding-num">02</div>
+                <h3>城市体量驱动热度</h3>
+                <p>微博互动量受城市体量影响大于竞技表现。一线城市和新一线城市俱乐部的社交媒体热度显著高于二线城市，即使后者成绩更好。</p>
+            </div>
+            <div class="finding-card">
+                <div class="finding-num">03</div>
+                <h3>情感结构与成绩挂钩</h3>
+                <p>成绩较好的俱乐部正面舆情占比更高。正面内容占比与微博互动量显著正相关（r=0.814***），但青岛海牛因爆款事件形成异常高互动，需单独标注。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 团队 -->
+<section id="team">
+    <div class="container">
+        <h2>👥 小组信息</h2>
+        <div class="team-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="team-card">
+                <div class="team-name">钱雨晨</div>
+                <div class="team-role">数据获取与整理</div>
+            </div>
+            <div class="team-card">
+                <div class="team-name">殷诗怡</div>
+                <div class="team-role">数据获取与整理</div>
+            </div>
+            <div class="team-card">
+                <div class="team-name">叶妙昕</div>
+                <div class="team-role">可视化图表</div>
+            </div>
+            <div class="team-card">
+                <div class="team-name">宋晨阳</div>
+                <div class="team-role">数据分析及网页制作</div>
+            </div>
+            <div class="team-card">
+                <div class="team-name">桑佳宁</div>
+                <div class="team-role">报告撰写</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 页脚 -->
+<footer>
+    <p>上海体育大学 · 足球一班 · 第一组</p>
+    <p class="copyright">© 2026 中超俱乐部关联分析项目组. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
